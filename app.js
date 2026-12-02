@@ -1,6 +1,6 @@
 "use strict";
 
-const STORAGE_KEY = "recall-flashcards:v1";
+const STORAGE_KEY = "conceptcards:v1";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const $ = (selector, parent = document) => parent.querySelector(selector);
@@ -717,7 +717,7 @@ function exportActiveDeck() {
   if (!deck) return;
 
   const payload = {
-    format: "recall-deck",
+    format: "conceptcards-deck",
     version: 1,
     exportedAt: new Date().toISOString(),
     deck: { name: deck.name, createdAt: deck.createdAt },
@@ -754,7 +754,7 @@ async function importDeck(file) {
       typeof payload.deck?.name !== "string" ||
       !Array.isArray(payload.cards)
     ) {
-      throw new Error("This file is not a Recall deck export.");
+      throw new Error("This file is not a ConceptCards deck export.");
     }
 
     const deckId = createId("deck");
