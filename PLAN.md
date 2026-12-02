@@ -8,7 +8,7 @@ Build an accessible, responsive flashcards study app in vanilla HTML and JavaScr
 
 - `index.html`: semantic application shell and browser-loaded Tailwind setup.
 - `app.js`: state, persistence, rendering, events, study logic, and import/export.
-- `styles.css`: flip animation, reduced-motion behavior, and small theme details.
+- `styles.css`: flip animation, reduced-motion behavior, responsive details, and palette theme tokens.
 - `README.md`: setup, usage, repository link, and required reflection.
 
 ## Architecture
@@ -35,7 +35,7 @@ Build an accessible, responsive flashcards study app in vanilla HTML and JavaScr
 - Again, Good, and Easy spaced-repetition intervals.
 - Keyboard shortcuts for flip, navigation, and form submission.
 - Per-deck progress and study statistics.
-- Light and dark themes.
+- Light and dark themes across neutral monochrome and color palettes.
 
 ## Acceptance checklist
 

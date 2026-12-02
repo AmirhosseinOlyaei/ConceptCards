@@ -24,12 +24,12 @@ Tailwind CSS and the Geist font load from public CDNs. An internet connection is
 - Cards with create, edit, delete, front/back text, and duplicate-safe IDs.
 - Study mode with flip animation, previous/next navigation, shuffle, and reset-on-navigation behavior.
 - Case-insensitive search within the active deck.
-- LocalStorage persistence with versioning, safe parse fallback, saved active deck, study statistics, and theme.
+- LocalStorage persistence with versioning, safe parse fallback, saved active deck, study statistics, palette, and theme preference.
 - JSON import and export for decks.
 - Simple spaced repetition with Again, Good, and Easy intervals.
 - Keyboard shortcuts: Space to flip, ArrowLeft/ArrowRight to navigate, Enter to submit forms.
 - Native modal dialogs with keyboard focus containment, Escape close, and focus return.
-- Light and dark themes, system preference on first load, reduced-motion support, responsive sidebar layout.
+- Neutral monochrome default palette plus the original color palette, each with light and dark themes; system preference applies until the theme toggle is used. Reduced-motion support and responsive sidebar layout.
 - Empty, validation, error, progress, and due-card states.
 
 ## Assignment
@@ -38,7 +38,7 @@ The original assignment is preserved in [`../assignment.md`](../assignment.md).
 
 ## Repository link
 
-Pending first user-controlled GitHub push. Add the public repository URL here after publishing.
+[github.com/AmirhosseinOlyaei/flashcards-app](https://github.com/AmirhosseinOlyaei/flashcards-app)
 
 ## Reflection
 

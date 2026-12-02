@@ -62,10 +62,34 @@ const elements = {
   confirmMessage: $("#confirm-message"),
   confirmAction: $("#confirm-action"),
   importFile: $("#import-file"),
+  paletteToggle: $("#palette-toggle"),
+  paletteIcon: $("#palette-icon"),
+  paletteLabel: $("#palette-label"),
   themeToggle: $("#theme-toggle"),
   themeIcon: $("#theme-icon"),
   toastRegion: $("#toast-region"),
 };
+
+const systemThemeQuery = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+
+function systemTheme() {
+  return systemThemeQuery?.matches ? "dark" : "light";
+}
+
+function defaultThemePreference() {
+  return { palette: "neutral", mode: "system" };
+}
+
+function normalizeThemePreference(value) {
+  if (value === "dark" || value === "light") {
+    return { palette: "neutral", mode: value };
+  }
+  if (!value || typeof value !== "object") return defaultThemePreference();
+  return {
+    palette: value.palette === "color" ? "color" : "neutral",
+    mode: ["system", "light", "dark"].includes(value.mode) ? value.mode : "system",
+  };
+}
 
 const runtime = {
   search: "",
@@ -120,9 +144,7 @@ function createDefaultState() {
     cardsByDeckId: { [deckId]: cards },
     activeDeckId: deckId,
     statsByDeckId: { [deckId]: {} },
-    theme: globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light",
+    theme: defaultThemePreference(),
   };
 }
 
@@ -177,7 +199,7 @@ function normalizeState(value) {
     cardsByDeckId,
     activeDeckId,
     statsByDeckId,
-    theme: value.theme === "dark" ? "dark" : "light",
+    theme: normalizeThemePreference(value.theme),
   };
 }
 
@@ -275,12 +297,30 @@ function resetStudy({ clearSearch = false } = {}) {
   runtime.flipped = false;
 }
 
+function resolvedThemeMode() {
+  return state.theme.mode === "system" ? systemTheme() : state.theme.mode;
+}
+
 function applyTheme() {
-  document.documentElement.dataset.theme = state.theme;
-  const isDark = state.theme === "dark";
+  const mode = resolvedThemeMode();
+  const isDark = mode === "dark";
+  const isNeutral = state.theme.palette === "neutral";
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.dataset.palette = state.theme.palette;
+
+  elements.paletteToggle.setAttribute(
+    "aria-label",
+    `Switch to ${isNeutral ? "color" : "neutral"} palette`,
+  );
+  elements.paletteToggle.setAttribute("aria-pressed", String(!isNeutral));
+  elements.paletteIcon.textContent = isNeutral ? "◇" : "◆";
+  elements.paletteLabel.textContent = isNeutral ? "Neutral" : "Color";
+
+  const nextMode = isDark ? "light" : "dark";
+  const source = state.theme.mode === "system" ? "system" : "saved";
   elements.themeToggle.setAttribute(
     "aria-label",
-    `Switch to ${isDark ? "light" : "dark"} theme`,
+    `Switch to ${nextMode} theme. Current ${mode} theme uses ${source} preference`,
   );
   elements.themeToggle.setAttribute("aria-pressed", String(isDark));
   elements.themeIcon.textContent = isDark ? "☀" : "☾";
@@ -921,11 +961,22 @@ function bindEvents() {
     importDeck(elements.importFile.files?.[0]),
   );
 
-  elements.themeToggle.addEventListener("click", () => {
-    state.theme = state.theme === "dark" ? "light" : "dark";
+  elements.paletteToggle.addEventListener("click", () => {
+    state.theme.palette = state.theme.palette === "neutral" ? "color" : "neutral";
     applyTheme();
     saveState();
-    showToast(`${state.theme === "dark" ? "Dark" : "Light"} theme enabled.`);
+    showToast(`${state.theme.palette === "neutral" ? "Neutral" : "Color"} palette enabled.`);
+  });
+
+  elements.themeToggle.addEventListener("click", () => {
+    state.theme.mode = resolvedThemeMode() === "dark" ? "light" : "dark";
+    applyTheme();
+    saveState();
+    showToast(`${state.theme.mode === "dark" ? "Dark" : "Light"} theme enabled.`);
+  });
+
+  systemThemeQuery?.addEventListener?.("change", () => {
+    if (state.theme.mode === "system") applyTheme();
   });
 
   document.addEventListener("keydown", (event) => {
